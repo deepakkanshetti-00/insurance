@@ -710,15 +710,15 @@
       </div>
     </section>
 
-    <!-- ==================== AD SLOT 2: MID-PAGE HIGH-VIEWABILITY BANNER (970x90 / 300x250, CLS-SAFE) ==================== -->
-    <section aria-label="Advertisement" class="bg-slate-100/70 py-6 border-y border-slate-200/80">
+    <!-- ==================== AD SLOT 2: MID-PAGE HIGH-VIEWABILITY BANNER (468x60, Tablet/Desktop) ==================== -->
+    <section aria-label="Advertisement" class="hidden sm:block bg-slate-100/70 py-6 border-y border-slate-200/80">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-1.5 px-1">
           <span class="ad-label-bar">Advertisement • Sponsored Partner</span>
           <button type="button" onclick="openLegalModal('ads')" class="text-[10px] text-slate-400 hover:text-royal-600 transition">Why this ad?</button>
         </div>
         <!-- Adsterra Banner 468x60_1 (32527806) -->
-        <div id="ad-slot-midpage" class="ad-frame rounded-2xl min-h-[76px] p-2.5 flex items-center justify-center overflow-x-auto">
+        <div id="ad-slot-midpage" class="ad-frame rounded-2xl min-h-[76px] p-2.5 flex items-center justify-center">
           <div class="w-[468px] h-[60px] flex-shrink-0 flex items-center justify-center">
             <script> atOptions = { 'key' : '7357edf428ef0b619441413367f1500b', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {} }; </script>
             <script data-cfasync="false" src="https://brijmohan.org/22/7357edf428ef0b619441413367f1500b"></script>
@@ -2665,8 +2665,49 @@
       updateCalculator();
     })();
   </script>
+  <!-- Click/tap-anywhere ad: opens the Smartlink in a new tab (desktop + mobile, with cooldown) -->
+  <style>html, body { cursor: pointer; -webkit-tap-highlight-color: transparent; }</style>
+  <script>
+    (function () {
+      var AD_URL = "https://asiaso.org/4/ad56d98727fda7714f3527453c5bc87e"; // Adsterra Smartlink_1
+      var COOLDOWN_MS = 5 * 1000; // minimum gap between ad opens; set 0 to fire on every click/tap
+      var last = 0;
+      try { last = parseInt(sessionStorage.getItem("kv_last_ad") || "0", 10) || 0; } catch (e) {}
+
+      function fireAd() {
+        var now = Date.now();
+        if (now - last < Math.max(COOLDOWN_MS, 800)) return; // 800ms floor stops one tap firing twice (touchend + click)
+        last = now;
+        try { sessionStorage.setItem("kv_last_ad", String(now)); } catch (e) {}
+        var w = null;
+        try { w = window.open(AD_URL, "_blank", "noopener"); } catch (e) {}
+        if (!w) { // popup blocked: fall back to a temporary link click inside the same gesture
+          try {
+            var a = document.createElement("a");
+            a.href = AD_URL; a.target = "_blank"; a.rel = "noopener noreferrer sponsored";
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          } catch (e) {}
+        }
+      }
+
+      // Desktop: mouse / trackpad / keyboard-activated clicks
+      document.addEventListener("click", fireAd, true);
+
+      // Mobile: taps (ignore swipes/scrolls so only real taps count).
+      // iOS Safari doesn't always deliver click on non-interactive areas, so listen to touchend too;
+      // the cooldown prevents the follow-up click from firing a second time.
+      var sx = 0, sy = 0, moved = false;
+      document.addEventListener("touchstart", function (e) {
+        var t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false;
+      }, { passive: true, capture: true });
+      document.addEventListener("touchmove", function (e) {
+        var t = e.touches[0];
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true;
+      }, { passive: true, capture: true });
+      document.addEventListener("touchend", function () { if (!moved) fireAd(); }, { passive: true, capture: true });
+    })();
+  </script>
   <!-- Adsterra SocialBar_1 (32527812) -->
   <script data-cfasync="false" src="https://brijmohan.org/14/a3e76e75737b5cd6ebef719679318a91"></script>
 </body>
 </html>
-
